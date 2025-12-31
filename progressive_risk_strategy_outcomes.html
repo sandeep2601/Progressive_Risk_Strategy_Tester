@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Strategy Simulator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            /* max-width: 1400px; */
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            color: #6ab7ff;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #a5d8ff;
+            font-size: 1.2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-panel {
+            flex: 2;
+            min-width: 700px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+        
+        .section-title {
+            color: #6ab7ff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(106, 183, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a5d8ff;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(106, 183, 255, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6ab7ff;
+            box-shadow: 0 0 0 2px rgba(106, 183, 255, 0.2);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .radio-option input[type="radio"] {
+            width: auto;
+            margin-right: 5px;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .input-row .input-group {
+            flex: 1;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #simulateBtn {
+            background: linear-gradient(to right, #1d976c, #93f9b9);
+            color: #003320;
+        }
+        
+        #simulateBtn:hover {
+            background: linear-gradient(to right, #0f7a53, #7ae8a5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(29, 151, 108, 0.4);
+        }
+        
+        #resetBtn {
+            background: linear-gradient(to right, #8e2de2, #4a00e0);
+            color: white;
+        }
+        
+        #resetBtn:hover {
+            background: linear-gradient(to right, #7d1ccc, #3a00b3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 45, 226, 0.4);
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .card {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #6ab7ff;
+        }
+        
+        .card-title {
+            font-size: 0.9rem;
+            color: #a5d8ff;
+            margin-bottom: 10px;
+        }
+        
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .positive {
+            color: #4ade80;
+        }
+        
+        .negative {
+            color: #f87171;
+        }
+        
+        .info-box {
+            background: rgba(106, 183, 255, 0.1);
+            border: 1px solid rgba(106, 183, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th {
+            background-color: rgba(32, 58, 67, 0.8);
+            color: #a5d8ff;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 2px solid rgba(106, 183, 255, 0.5);
+        }
+        
+        td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        tr:nth-child(even) {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+        
+        tr:hover {
+            background-color: rgba(32, 58, 67, 0.5);
+        }
+        
+        .win-row {
+            background-color: rgba(74, 222, 128, 0.1) !important;
+        }
+        
+        .loss-row {
+            background-color: rgba(248, 113, 113, 0.1) !important;
+        }
+        
+        .trade-result {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .win {
+            background-color: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+        
+        .loss {
+            background-color: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #a5d8ff;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .highlight {
+            color: #ffd166;
+            font-weight: bold;
+        }
+        
+        .risk-reward-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .risk-reward-input span {
+            color: #a5d8ff;
+            font-weight: bold;
+        }
+        
+        .ratio-display {
+            display: inline-block;
+            background: rgba(106, 183, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .control-panel, .results-panel {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chart-line"></i> Trading Strategy Simulator</h1>
+            <p class="subtitle">Complete simulation with Risk:Reward ratio, accurate win rate, proper risk timing, and capital basis options</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <h2 class="section-title"><i class="fas fa-sliders-h"></i> Strategy Parameters</h2>
+                
+                <div class="input-group">
+                    <label for="initialCapital"><i class="fas fa-rupee-sign"></i> Initial Capital (₹)</label>
+                    <input type="number" id="initialCapital" value="1000000" min="1000" step="10000">
+                </div>
+                
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-balance-scale"></i> Initial Risk Type</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="riskTypePercent" name="riskType" value="percent" checked>
+                                <label for="riskTypePercent">Percentage (%)</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="riskTypeFixed" name="riskType" value="fixed">
+                                <label for="riskTypeFixed">Fixed Amount (₹)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="initialRiskPercentGroup">
+                        <label for="initialRiskPercent"><i class="fas fa-percentage"></i> Initial Risk %</label>
+                        <input type="number" id="initialRiskPercent" value="0.5" min="0.1" max="10" step="0.1">
+                    </div>
+                    
+                    <div class="input-group" id="initialRiskFixedGroup" style="display: none;">
+                        <label for="initialRiskFixed"><i class="fas fa-rupee-sign"></i> Initial Risk Amount (₹)</label>
+                        <input type="number" id="initialRiskFixed" value="5000" min="100" max="100000" step="100">
+                    </div>
+                </div>
+                
+                <div class="input-group" id="capitalBasisGroup">
+                    <label><i class="fas fa-chart-pie"></i> Risk Calculation Basis</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="capitalBasisInitial" name="capitalBasis" value="initial" checked>
+                            <label for="capitalBasisInitial">% of Initial Capital (₹<span id="initialCapDisplay">10,00,000.00</span>)</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="capitalBasisCurrent" name="capitalBasis" value="current">
+                            <label for="capitalBasisCurrent">% of Current Capital (changes each trade)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fas fa-arrow-up"></i> Risk Increase Method After Loss</label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="increaseTypePercent" name="increaseType" value="percent" checked>
+                            <label for="increaseTypePercent">Percentage Increment</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="increaseTypeMultiplier" name="increaseType" value="multiplier">
+                            <label for="increaseTypeMultiplier">Multiplier</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-row">    
+                    <div class="input-group" id="incrementBasisGroup">
+                        <label><i class="fas fa-calculator"></i> Percentage Increment Basis</label>
+                        <div class="radio-group">
+                            <div class="radio-option">
+                                <input type="radio" id="incrementBasisInitial" name="incrementBasis" value="initial" checked>
+                                <label for="incrementBasisInitial">% of Initial Risk</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" id="incrementBasisCurrent" name="incrementBasis" value="current">
+                                <label for="incrementBasisCurrent">% of Current Risk</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="riskIncrementPercentGroup">
+                        <label for="riskIncrementPercent"><i class="fas fa-plus-circle"></i> Risk Increment (%)</label>
+                        <input type="number" id="riskIncrementPercent" value="0.5" min="0.1" max="5" step="0.1">
+                    </div>
+                    
+                    <div class="input-group" id="riskMultiplierGroup" style="display: none;">
+                        <label for="riskMultiplier"><i class="fas fa-times-circle"></i> Risk Multiplier</label>
+                        <input type="number" id="riskMultiplier" value="2" min="1.1" max="5" step="0.1">
+                    </div>
+                </div>
+                
+                
+                <div class="input-row"> 
+                    <div class="input-group">
+                        <label for="riskReward"><i class="fas fa-balance-scale-right"></i> Risk:Reward Ratio</label>
+                        <div class="risk-reward-input">
+                            <span>1 : </span>
+                            <input type="number" id="riskReward" value="1" min="0.5" max="10" step="0.1" style="flex: 1;">
+                            <div class="ratio-display" id="ratioDisplay">1:1</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="maxRisk"><i class="fas fa-shield-alt"></i> Maximum Risk Cap</label>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <select id="maxRiskType">
+                                    <option value="percent">Percentage (%)</option>
+                                    <option value="fixed">Amount (₹)</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <input type="number" id="maxRiskValue" value="10" min="0.5" max="20" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                </div>    
+                
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="winRate"><i class="fas fa-bullseye"></i> Win Rate (%)</label>
+                        <input type="number" id="winRate" value="50" min="1" max="99" step="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="totalTrades"><i class="fas fa-exchange-alt"></i> Number of Trades</label>
+                        <input type="number" id="totalTrades" value="10" min="5" max="100" step="5">
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <p><i class="fas fa-info-circle"></i> <strong>Strategy Logic:</strong></p>
+                    <ul style="margin-top: 8px; margin-left: 20px;">
+                        <li>First trade uses initial risk amount</li>
+                        <li>After a loss: Increase risk for NEXT trade</li>
+                        <li>After a win: Reset risk to initial value for NEXT trade</li>
+                        <li>Never exceed maximum risk cap</li>
+                        <li>Risk:Reward ratio applies to all trades</li>
+                        <li>Win rate is accurately simulated (no randomness)</li>
+                    </ul>
+                </div>
+                
+                <div class="button-group">
+                    <button id="simulateBtn"><i class="fas fa-play-circle"></i> Run Simulation</button>
+                    <button id="resetBtn"><i class="fas fa-redo-alt"></i> Reset to Default</button>
+                </div>
+            </div>
+            
+            <div class="results-panel">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> Simulation Results</h2>
+                
+                <div class="summary-cards">
+                    <div class="card">
+                        <div class="card-title">Initial Capital</div>
+                        <div class="card-value" id="initialCapitalDisplay">₹0</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Final Capital</div>
+                        <div class="card-value" id="finalCapital">₹0</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Total Profit/Loss</div>
+                        <div class="card-value" id="totalPL">₹0</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Max Drawdown</div>
+                        <div class="card-value" id="maxDrawdown">0%</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Win Rate Achieved</div>
+                        <div class="card-value" id="achievedWinRate">0%</div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">Largest Loss Streak</div>
+                        <div class="card-value" id="largestLossStreak">0</div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="simulationSeed"><i class="fas fa-seedling"></i> Random Seed (for shuffle)</label>
+                            <input type="number" id="simulationSeed" value="12345" min="1" max="99999" step="1">
+                        </div>
+                        <div class="input-group">
+                            <label for="sequenceInput"><i class="fas fa-list-ol"></i> Or Enter Win/Loss Sequence (W/L)</label>
+                            <input type="text" id="sequenceInput" placeholder="e.g., W,L,W,W,L" style="font-family: monospace;">
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.85rem;"><i class="fas fa-lightbulb"></i> Leave sequence blank for random shuffle based on win rate. Use W for Win, L for Loss separated by commas.</p>
+                    <p><i class="fas fa-info-circle"></i> <strong>Current Sequence: </strong><span id="currentSequence"></span></p>
+                </div>
+                
+                <h3 class="section-title" style="font-size: 1.2rem;"><i class="fas fa-table"></i> Trade-by-Trade Results</h3>
+                
+                <div id="tableContainer">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Trade #</th>
+                                <th>Capital Before</th>
+                                <th>Risk %</th>
+                                <th>Risk Amount</th>
+                                <th>Reward Amount</th>
+                                <th>Result</th>
+                                <th>Capital After</th>
+                                <th>P/L</th>
+                                <th>Cumulative P/L</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Results will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <button id="exportBtn" style="width: auto; padding: 10px 20px; background: linear-gradient(to right, #ff7e5f, #feb47b);">
+                        <i class="fas fa-download"></i> Export Results as CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><i class="fas fa-lightbulb"></i> <span class="highlight">Complete Features:</span> Accurate win rate • Risk:Reward ratio • Capital basis options • Proper risk timing</p>
+            <p style="margin-top: 5px;">Simulator for educational purposes only. Trading involves substantial risk of loss.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const simulateBtn = document.getElementById('simulateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const tableBody = document.getElementById('tableBody');
+            const initialCapitalDisplay = document.getElementById('initialCapitalDisplay');
+            const finalCapitalEl = document.getElementById('finalCapital');
+            const totalPLEl = document.getElementById('totalPL');
+            const maxDrawdownEl = document.getElementById('maxDrawdown');
+            const achievedWinRateEl = document.getElementById('achievedWinRate');
+            const largestLossStreakEl = document.getElementById('largestLossStreak');
+            const riskRewardInput = document.getElementById('riskReward');
+            const ratioDisplay = document.getElementById('ratioDisplay');
+            const initialCapDisplay = document.getElementById('initialCapDisplay');
+            const currentSequenceEl = document.getElementById('currentSequence');
+            
+            // Input elements
+            const initialCapitalInput = document.getElementById('initialCapital');
+            const initialRiskPercent = document.getElementById('initialRiskPercent');
+            const initialRiskFixed = document.getElementById('initialRiskFixed');
+            const riskIncrementPercent = document.getElementById('riskIncrementPercent');
+            const riskMultiplier = document.getElementById('riskMultiplier');
+            const maxRiskType = document.getElementById('maxRiskType');
+            const maxRiskValue = document.getElementById('maxRiskValue');
+            const winRateInput = document.getElementById('winRate');
+            const totalTradesInput = document.getElementById('totalTrades');
+            const simulationSeed = document.getElementById('simulationSeed');
+            const sequenceInput = document.getElementById('sequenceInput');
+            
+            // Radio buttons
+            const riskTypePercent = document.getElementById('riskTypePercent');
+            const riskTypeFixed = document.getElementById('riskTypeFixed');
+            const increaseTypePercent = document.getElementById('increaseTypePercent');
+            const increaseTypeMultiplier = document.getElementById('increaseTypeMultiplier');
+            const capitalBasisInitial = document.getElementById('capitalBasisInitial');
+            const capitalBasisCurrent = document.getElementById('capitalBasisCurrent');
+            const incrementBasisInitial = document.getElementById('incrementBasisInitial');
+            const incrementBasisCurrent = document.getElementById('incrementBasisCurrent');
+            
+            // Groups
+            const initialRiskPercentGroup = document.getElementById('initialRiskPercentGroup');
+            const initialRiskFixedGroup = document.getElementById('initialRiskFixedGroup');
+            const riskIncrementPercentGroup = document.getElementById('riskIncrementPercentGroup');
+            const riskMultiplierGroup = document.getElementById('riskMultiplierGroup');
+            const incrementBasisGroup = document.getElementById('incrementBasisGroup');
+            const capitalBasisGroup = document.getElementById('capitalBasisGroup');
+            
+            // Default values
+            const defaults = {
+                initialCapital: 1000000,
+                initialRiskPercent: 0.5,
+                initialRiskFixed: 5000,
+                riskIncrementPercent: 0.5,
+                riskMultiplier: 2,
+                riskReward: 1,
+                maxRiskType: 'percent',
+                maxRiskValue: 3,
+                winRate: 55,
+                totalTrades: 20,
+                simulationSeed: 12345
+            };
+            
+            // Update ratio display
+            riskRewardInput.addEventListener('input', function() {
+                ratioDisplay.textContent = `1:${this.value}`;
+            });
+            
+            // Update initial capital display
+            initialCapitalInput.addEventListener('input', function() {
+                const initialCap = parseFloat(this.value) || defaults.initialCapital;
+                initialCapDisplay.textContent = formatCurrency(initialCap);
+            });
+            
+            // Event listeners for toggling UI elements
+            riskTypePercent.addEventListener('change', function() {
+                initialRiskPercentGroup.style.display = 'block';
+                initialRiskFixedGroup.style.display = 'none';
+            });
+            
+            riskTypeFixed.addEventListener('change', function() {
+                initialRiskPercentGroup.style.display = 'none';
+                initialRiskFixedGroup.style.display = 'block';
+            });
+            
+            increaseTypePercent.addEventListener('change', function() {
+                riskIncrementPercentGroup.style.display = 'block';
+                riskMultiplierGroup.style.display = 'none';
+                incrementBasisGroup.style.display = 'block';
+            });
+            
+            increaseTypeMultiplier.addEventListener('change', function() {
+                riskIncrementPercentGroup.style.display = 'none';
+                riskMultiplierGroup.style.display = 'block';
+                incrementBasisGroup.style.display = 'none';
+            });
+            
+            // Initialize the initial capital display
+            initialCapDisplay.textContent = formatCurrency(initialCapitalInput.value);
+            
+            // Initialize with default simulation
+            runSimulation();
+            
+            // Event listeners
+            simulateBtn.addEventListener('click', runSimulation);
+            
+            resetBtn.addEventListener('click', function() {
+                initialCapitalInput.value = defaults.initialCapital;
+                initialRiskPercent.value = defaults.initialRiskPercent;
+                initialRiskFixed.value = defaults.initialRiskFixed;
+                riskIncrementPercent.value = defaults.riskIncrementPercent;
+                riskMultiplier.value = defaults.riskMultiplier;
+                riskRewardInput.value = defaults.riskReward;
+                ratioDisplay.textContent = `1:${defaults.riskReward}`;
+                maxRiskType.value = defaults.maxRiskType;
+                maxRiskValue.value = defaults.maxRiskValue;
+                winRateInput.value = defaults.winRate;
+                totalTradesInput.value = defaults.totalTrades;
+                simulationSeed.value = defaults.simulationSeed;
+                sequenceInput.value = '';
+                
+                // Reset radio buttons
+                riskTypePercent.checked = true;
+                increaseTypePercent.checked = true;
+                capitalBasisInitial.checked = true;
+                incrementBasisInitial.checked = true;
+                
+                // Update UI
+                initialRiskPercentGroup.style.display = 'block';
+                initialRiskFixedGroup.style.display = 'none';
+                riskIncrementPercentGroup.style.display = 'block';
+                riskMultiplierGroup.style.display = 'none';
+                incrementBasisGroup.style.display = 'block';
+                
+                // Update initial capital display
+                initialCapDisplay.textContent = formatCurrency(defaults.initialCapital);
+                
+                runSimulation();
+            });
+            
+            exportBtn.addEventListener('click', exportToCSV);
+            
+            function runSimulation() {
+                // Get current input values
+                const initialCapital = parseFloat(initialCapitalInput.value);
+                const initialRiskPercentVal = parseFloat(initialRiskPercent.value);
+                const initialRiskFixedVal = parseFloat(initialRiskFixed.value);
+                const riskIncrementPercentVal = parseFloat(riskIncrementPercent.value);
+                const riskMultiplierVal = parseFloat(riskMultiplier.value);
+                const riskRewardRatio = parseFloat(riskRewardInput.value);
+                const maxRiskTypeVal = maxRiskType.value;
+                const maxRiskValueVal = parseFloat(maxRiskValue.value);
+                const winRate = parseFloat(winRateInput.value) / 100;
+                const totalTrades = parseInt(totalTradesInput.value);
+                const seed = parseInt(simulationSeed.value);
+                const sequence = sequenceInput.value.trim();
+                
+                // Determine risk type and basis
+                const usePercentRisk = riskTypePercent.checked;
+                const usePercentIncrease = increaseTypePercent.checked;
+                const capitalBasis = document.querySelector('input[name="capitalBasis"]:checked').value;
+                const incrementBasis = usePercentIncrease ? 
+                    document.querySelector('input[name="incrementBasis"]:checked').value : 
+                    'initial';
+                
+                // Validate inputs
+                if (isNaN(initialCapital) || initialCapital <= 0) {
+                    alert("Please enter a valid initial capital amount");
+                    return;
+                }
+                
+                if (usePercentRisk) {
+                    if (initialRiskPercentVal <= 0 || initialRiskPercentVal > 100) {
+                        alert("Initial risk percentage must be between 0.1 and 100");
+                        return;
+                    }
+                } else {
+                    if (initialRiskFixedVal <= 0 || initialRiskFixedVal > initialCapital) {
+                        alert("Initial risk amount must be positive and less than initial capital");
+                        return;
+                    }
+                }
+                
+                if (usePercentIncrease) {
+                    if (riskIncrementPercentVal <= 0) {
+                        alert("Risk increment percentage must be positive");
+                        return;
+                    }
+                } else {
+                    if (riskMultiplierVal <= 1) {
+                        alert("Risk multiplier must be greater than 1");
+                        return;
+                    }
+                }
+                
+                if (riskRewardRatio <= 0) {
+                    alert("Risk:Reward ratio must be positive");
+                    return;
+                }
+                
+                if (maxRiskValueVal <= 0) {
+                    alert("Maximum risk cap must be positive");
+                    return;
+                }
+                
+                if (sequence && !/^[WLwl,\s]+$/.test(sequence)) {
+                    alert("Sequence must contain only W (Win), L (Loss), and commas");
+                    return;
+                }
+                
+                // Clear previous results
+                tableBody.innerHTML = '';
+                currentSequenceEl.innerHTML = '';
+                
+                // Initialize simulation variables
+                let currentCapital = initialCapital;
+                let nextRiskAmount;
+                
+                // Calculate initial risk based on capital basis
+                if (usePercentRisk) {
+                    if (capitalBasis === 'initial') {
+                        // Percentage of initial capital (fixed base)
+                        nextRiskAmount = initialCapital * initialRiskPercentVal / 100;
+                    } else {
+                        // Percentage of current capital (changing base)
+                        nextRiskAmount = currentCapital * initialRiskPercentVal / 100;
+                    }
+                } else {
+                    // Fixed amount risk
+                    nextRiskAmount = initialRiskFixedVal;
+                }
+                
+                let trades = [];
+                let peakCapital = initialCapital;
+                let maxDrawdown = 0;
+                let winCount = 0;
+                let lossStreak = 0;
+                let maxLossStreak = 0;
+                let cumulativePL = 0;
+                let currentSequence = '';
+                
+                // Set random seed for reproducible shuffling
+                let random = seededRandom(seed);
+                
+                // Generate trade sequence with exact win rate
+                let tradeResults = [];
+                
+                if (sequence) {
+                    // Parse custom sequence
+                    const seqItems = sequence.split(/[,\s]+/).filter(item => item);
+                    for (let item of seqItems) {
+                        tradeResults.push(item.toUpperCase() === 'W');
+                    }
+                } else {
+                    // Generate exact number of wins based on win rate
+                    const numWins = Math.round(totalTrades * winRate);
+                    const numLosses = totalTrades - numWins;
+                    
+                    // Create array with exact number of wins and losses
+                    for (let i = 0; i < numWins; i++) tradeResults.push(true);
+                    for (let i = 0; i < numLosses; i++) tradeResults.push(false);
+                    
+                    // Shuffle the array to randomize the order
+                    tradeResults = shuffleArray(tradeResults, random);
+                }
+                
+                // Adjust total trades to match sequence length if using custom sequence
+                const actualTotalTrades = sequence ? tradeResults.length : totalTrades;
+                
+                // Run simulation
+                for (let i = 1; i <= actualTotalTrades; i++) {
+                    const capitalBefore = currentCapital;
+                    const riskAmount = nextRiskAmount; // Use the risk calculated for THIS trade
+                    const rewardAmount = riskAmount * riskRewardRatio; // Apply risk:reward ratio
+                    const isWin = tradeResults[i-1];
+                    
+                    // Calculate P&L for this trade
+                    const pnl = isWin ? rewardAmount : -riskAmount;
+                    cumulativePL += pnl;
+                    
+                    // Update capital based on trade result
+                    currentCapital += pnl;
+                    
+                    // Update win count
+                    if (isWin) {
+                        winCount++;
+                        lossStreak = 0;
+                        currentSequence += 'W,';
+                        
+                        // After a win, reset risk to initial for NEXT trade
+                        if (usePercentRisk) {
+                            if (capitalBasis === 'initial') {
+                                // Percentage of initial capital (fixed base)
+                                nextRiskAmount = initialCapital * initialRiskPercentVal / 100;
+                            } else {
+                                // Percentage of current capital (changing base)
+                                nextRiskAmount = currentCapital * initialRiskPercentVal / 100;
+                            }
+                        } else {
+                            // Fixed amount risk
+                            nextRiskAmount = initialRiskFixedVal;
+                        }
+                    } else {
+                        lossStreak++;
+                        currentSequence += 'L,';
+                        if (lossStreak > maxLossStreak) {
+                            maxLossStreak = lossStreak;
+                        }
+                        
+                        // After a loss, increase risk for NEXT trade
+                        if (usePercentIncrease) {
+                            // Percentage increment method
+                            if (usePercentRisk) {
+                                // Risk as percentage
+                                if (capitalBasis === 'initial') {
+                                    // Always calculate as percentage of initial capital
+                                    let newRiskPercent = initialRiskPercentVal + (riskIncrementPercentVal * lossStreak);
+                                    
+                                    // Apply max risk cap
+                                    if (maxRiskTypeVal === 'percent' && newRiskPercent > maxRiskValueVal) {
+                                        newRiskPercent = maxRiskValueVal;
+                                    }
+                                    
+                                    nextRiskAmount = initialCapital * newRiskPercent / 100;
+                                    
+                                    // Also check fixed cap if needed
+                                    if (maxRiskTypeVal === 'fixed' && nextRiskAmount > maxRiskValueVal) {
+                                        nextRiskAmount = maxRiskValueVal;
+                                    }
+                                } else {
+                                    // capitalBasis === 'current'
+                                    // Calculate as percentage of current capital
+                                    if (incrementBasis === 'initial') {
+                                        // Add to initial risk percentage
+                                        let newRiskPercent = initialRiskPercentVal + (riskIncrementPercentVal * lossStreak);
+                                        
+                                        // Apply max risk cap
+                                        if (maxRiskTypeVal === 'percent' && newRiskPercent > maxRiskValueVal) {
+                                            newRiskPercent = maxRiskValueVal;
+                                        }
+                                        
+                                        nextRiskAmount = currentCapital * newRiskPercent / 100;
+                                    } else {
+                                        // incrementBasis === 'current'
+                                        // Add to current risk percentage
+                                        const currentRiskPercent = (nextRiskAmount / currentCapital) * 100;
+                                        let newRiskPercent = currentRiskPercent + riskIncrementPercentVal;
+                                        
+                                        // Apply max risk cap
+                                        if (maxRiskTypeVal === 'percent' && newRiskPercent > maxRiskValueVal) {
+                                            newRiskPercent = maxRiskValueVal;
+                                        }
+                                        
+                                        nextRiskAmount = currentCapital * newRiskPercent / 100;
+                                    }
+                                    
+                                    // Also check fixed cap if needed
+                                    if (maxRiskTypeVal === 'fixed' && nextRiskAmount > maxRiskValueVal) {
+                                        nextRiskAmount = maxRiskValueVal;
+                                    }
+                                }
+                            } else {
+                                // Risk as fixed amount
+                                if (incrementBasis === 'initial') {
+                                    // Add percentage of initial risk amount
+                                    const incrementAmount = initialRiskFixedVal * riskIncrementPercentVal / 100;
+                                    nextRiskAmount += incrementAmount;
+                                } else {
+                                    // incrementBasis === 'current'
+                                    // Add percentage of current risk amount
+                                    const incrementAmount = nextRiskAmount * riskIncrementPercentVal / 100;
+                                    nextRiskAmount += incrementAmount;
+                                }
+                                
+                                // Apply max risk cap
+                                if (maxRiskTypeVal === 'fixed' && nextRiskAmount > maxRiskValueVal) {
+                                    nextRiskAmount = maxRiskValueVal;
+                                } else if (maxRiskTypeVal === 'percent') {
+                                    const riskAsPercent = (nextRiskAmount / currentCapital) * 100;
+                                    if (riskAsPercent > maxRiskValueVal) {
+                                        nextRiskAmount = currentCapital * maxRiskValueVal / 100;
+                                    }
+                                }
+                            }
+                        } else {
+                            // Multiplier method
+                            nextRiskAmount *= riskMultiplierVal;
+                            
+                            // Apply max risk cap
+                            if (maxRiskTypeVal === 'fixed' && nextRiskAmount > maxRiskValueVal) {
+                                nextRiskAmount = maxRiskValueVal;
+                            } else if (maxRiskTypeVal === 'percent') {
+                                const riskAsPercent = (nextRiskAmount / currentCapital) * 100;
+                                if (riskAsPercent > maxRiskValueVal) {
+                                    nextRiskAmount = currentCapital * maxRiskValueVal / 100;
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Ensure next risk doesn't exceed current capital
+                    if (nextRiskAmount > currentCapital) {
+                        nextRiskAmount = currentCapital * 0.95; // Cap at 95% of capital
+                    }
+                    
+                    // Update peak and drawdown
+                    if (currentCapital > peakCapital) {
+                        peakCapital = currentCapital;
+                    }
+                    
+                    const drawdown = ((peakCapital - currentCapital) / peakCapital) * 100;
+                    if (drawdown > maxDrawdown) {
+                        maxDrawdown = drawdown;
+                    }
+                    
+                    // Calculate risk as percentage for display
+                    const riskPercentDisplay = (riskAmount / capitalBefore * 100).toFixed(2);
+                    
+                    // Store trade details
+                    trades.push({
+                        tradeNumber: i,
+                        capitalBefore: capitalBefore,
+                        riskPercent: riskPercentDisplay,
+                        riskAmount: riskAmount,
+                        rewardAmount: rewardAmount,
+                        isWin: isWin,
+                        capitalAfter: currentCapital,
+                        pnl: pnl,
+                        cumulativePL: cumulativePL
+                    });
+                }
+                
+                // Calculate summary statistics
+                const finalCapital = currentCapital;
+                const totalPL = finalCapital - initialCapital;
+                const achievedWinRate = (winCount / actualTotalTrades) * 100;
+                
+                // Update summary cards
+                initialCapitalDisplay.textContent = `₹${formatCurrency(initialCapital)}`;
+                finalCapitalEl.textContent = `₹${formatCurrency(finalCapital)}`;
+                totalPLEl.textContent = `₹${formatCurrency(totalPL)}`;
+                totalPLEl.className = `card-value ${totalPL >= 0 ? 'positive' : 'negative'}`;
+                maxDrawdownEl.textContent = `${maxDrawdown.toFixed(2)}%`;
+                achievedWinRateEl.textContent = `${achievedWinRate.toFixed(1)}%`;
+                largestLossStreakEl.textContent = `${maxLossStreak}`;
+
+                // Update current sequence display
+                currentSequenceEl.innerHTML = currentSequence.slice(0, -1); // Remove trailing comma
+                
+                // Populate results table
+                trades.forEach(trade => {
+                    const row = document.createElement('tr');
+                    row.className = trade.isWin ? 'win-row' : 'loss-row';
+                    
+                    row.innerHTML = `
+                        <td>${trade.tradeNumber}</td>
+                        <td>₹${formatCurrency(trade.capitalBefore)}</td>
+                        <td>${trade.riskPercent}%</td>
+                        <td>₹${formatCurrency(trade.riskAmount)}</td>
+                        <td>₹${formatCurrency(trade.rewardAmount)}</td>
+                        <td><span class="trade-result ${trade.isWin ? 'win' : 'loss'}">${trade.isWin ? 'WIN' : 'LOSS'}</span></td>
+                        <td>₹${formatCurrency(trade.capitalAfter)}</td>
+                        <td class="${trade.pnl >= 0 ? 'positive' : 'negative'}">₹${formatCurrency(trade.pnl)}</td>
+                        <td class="${trade.cumulativePL >= 0 ? 'positive' : 'negative'}">₹${formatCurrency(trade.cumulativePL)}</td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            function seededRandom(seed) {
+                // Simple seeded random number generator
+                return function() {
+                    seed = (seed * 9301 + 49297) % 233280;
+                    return seed / 233280;
+                };
+            }
+            
+            function shuffleArray(array, random) {
+                // Fisher-Yates shuffle algorithm
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            function formatCurrency(amount) {
+                // Format with commas for thousands and two decimal places
+                return amount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+            
+            function exportToCSV() {
+                // Get table data
+                const rows = document.querySelectorAll('#resultsTable tr');
+                let csvContent = "data:text/csv;charset=utf-8,";
+                
+                // Add headers
+                const headers = [];
+                document.querySelectorAll('#resultsTable th').forEach(th => {
+                    headers.push(`"${th.textContent}"`);
+                });
+                csvContent += headers.join(",") + "\n";
+                
+                // Add data rows
+                rows.forEach((row, index) => {
+                    if (index === 0) return; // Skip header row
+                    
+                    const cols = row.querySelectorAll('td');
+                    const rowData = [];
+                    
+                    cols.forEach(col => {
+                        // Clean up the cell content for CSV
+                        let cellContent = col.textContent;
+                        // Remove ₹ symbol and any extra formatting
+                        cellContent = cellContent.replace('₹', '').trim();
+                        // Handle Win/Loss indicators
+                        if (col.querySelector('.trade-result')) {
+                            cellContent = col.querySelector('.trade-result').textContent;
+                        }
+                        rowData.push(`"${cellContent}"`);
+                    });
+                    
+                    csvContent += rowData.join(",") + "\n";
+                });
+                
+                // Create download link
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "trading_simulation_results.csv");
+                document.body.appendChild(link);
+                
+                // Trigger download
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+    </script>
+</body>
+</html>
